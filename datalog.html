@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Riderzzz Logger</title>
+    <style>
+        * {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(255, 214, 0, 0.3);
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #87ceeb;
+            color: #fff;
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            font-size: 0.95rem;
+        }
+
+        .notification-banner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #FFD600;
+            color: #000;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 99999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: pulse 1s infinite;
+        }
+
+        .notification-banner.show {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-top: 24px;
+            font-weight: bold;
+            color: #FFD600;
+            background: none;
+            letter-spacing: 2px;
+        }
+
+            h1 span:last-child {
+                color: #138808;
+            }
+
+        .container {
+            max-width: 700px;
+            margin: 24px auto;
+            background: #fff9e3;
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: 0 0 24px #0008;
+        }
+
+        .form-row {
+            margin-bottom: 12px;
+        }
+
+            .form-row label {
+                display: none;
+            }
+
+            .form-row input, .form-row textarea {
+                width: 100%;
+                padding: 10px;
+                border-radius: 12px;
+                border: none;
+                background: #222;
+                color: #fff;
+                font-size: 0.95rem;
+            }
+
+                .form-row input.gradient-placeholder::placeholder {
+                    background: linear-gradient(90deg, orange, #ff69b4, #39ff14);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                    text-fill-color: transparent;
+                    font-weight: bold;
+                    letter-spacing: 1px;
+                }
+
+        .top-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .top-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: bold;
+            -webkit-user-select: none;
+            user-select: none;
+            background: #000;
+            color: #ff9800;
+        }
+
+            .top-btn:active {
+                transform: scale(0.95);
+                opacity: 0.8;
+            }
+
+        .category-section {
+            margin-bottom: 8px;
+            background: #222;
+            border-radius: 16px;
+            padding: 12px 18px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .category-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #39ff14 40%, orange 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .condition-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .condition-btn {
+            font-size: 1rem;
+            color: #fff;
+            background: #4CAF50;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background 0.1s, transform 0.1s;
+            width: fit-content;
+            text-align: center;
+            box-shadow: none;
+            -webkit-user-select: none;
+            user-select: none;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+            .condition-btn:active {
+                background: #388E3C;
+                transform: scale(0.95);
+            }
+
+            .condition-btn.active {
+                background: #e53935;
+                color: #fff;
+                font-weight: bold;
+            }
+
+                .condition-btn.active:active {
+                    background: #c62828;
+                    transform: scale(0.95);
+                }
+
+        .timer {
+            font-size: 1.05rem;
+            color: #4CAF50;
+            font-family: monospace;
+            font-weight: bold;
+            position: absolute;
+            left: 50%;
+            text-align: left;
+        }
+
+        .comments-row {
+            margin-top: 18px;
+            width: 100%;
+        }
+
+            .comments-row textarea {
+                width: 100%;
+                height: 120px;
+                resize: vertical;
+                font-size: 1rem;
+                background: #000;
+                color: #fff;
+                border: none;
+                border-radius: 12px;
+                padding: 12px;
+            }
+
+                .comments-row textarea::placeholder {
+                    color: #888;
+                }
+
+        .action-btns-row {
+            display: flex;
+            gap: 4%;
+            margin-top: 12px;
+        }
+
+        .stop-all-btn {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-block;
+            width: 48%;
+            font-weight: bold;
+            letter-spacing: 1px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+            .stop-all-btn:active {
+                background: #c62828;
+                transform: scale(0.95);
+            }
+
+        .export-btn {
+            background: #2196f3;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-block;
+            width: 48%;
+            font-weight: bold;
+            letter-spacing: 1px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+            .export-btn:active {
+                background: #1976d2;
+                transform: scale(0.98);
+            }
+
+        .thank-you-box {
+            background: #000;
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 18px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+    <div class="notification-banner" id="notificationBanner">
+        ⚠️ 30 minutes reached!!! ⚠️
+    </div>
+
+    <h1><span>Riderzzz </span><span>Logger</span></h1>
+    <div class="container">
+        <div class="form-row"><input id="driver" class="gradient-placeholder" placeholder="Driver" /></div>
+        <div class="form-row"><input id="annotator" class="gradient-placeholder" placeholder="Annotator" /></div>
+        <div class="form-row"><input id="date" class="gradient-placeholder" placeholder="Date" autocomplete="off" /></div>
+        <div class="form-row"><input id="vehicle" class="gradient-placeholder" placeholder="Vehicle" /></div>
+        <div class="form-row"><input id="rsuNo" class="gradient-placeholder" placeholder="R S U No" /></div>
+        <div class="form-row"><input id="rsuStartDate" class="gradient-placeholder" placeholder="RSU Startdate" autocomplete="off" /></div>
+        <div class="form-row"><input id="driveId" class="gradient-placeholder" placeholder="Drive Id" /></div>
+        <div class="form-row"><input id="routeNo" class="gradient-placeholder" placeholder="Route No" /></div>
+        <div class="form-row"><input id="rsuStorage" class="gradient-placeholder" placeholder="RSU Storage" /></div>
+
+        <div class="top-controls">
+            <button class="top-btn" onclick="pauseAll()">⏸ Pause All</button>
+            <button class="top-btn" onclick="resumeAll()">▶ Resume All</button>
+            <button class="top-btn" onclick="resetAll()">🔄 Reset All</button>
+        </div>
+
+        <div id="mainContainer"></div>
+        <div class="comments-row">
+            <textarea id="comments" placeholder="Enter your comments here..."></textarea>
+        </div>
+        <div class="action-btns-row">
+            <button class="stop-all-btn" onclick="stopAll()">⏹ Stop All</button>
+            <button class="export-btn" onclick="exportCSV()">📁 Export CSV</button>
+        </div>
+
+        <div class="thank-you-box">Thank you !!!!!</div>
+    </div>
+    <script>
+        // ========== REFRESH DETECTION ==========
+        function isPageRefresh() {
+            try {
+                const navEntries = performance.getEntriesByType('navigation');
+                if (navEntries.length > 0 && navEntries[0].type === 'reload') {
+                    return true;
+                }
+                if (performance.navigation && performance.navigation.type === 1) {
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        // Clear all data on page refresh
+        if (isPageRefresh()) {
+            localStorage.clear();
+        }
+
+        // ========== CATEGORIES ==========
+        const categories = {
+            "Weather": ["Sunny", "Low Sun", "Cloudy", "Rain", "Fog", "Snow"],
+            "Road Type": ["City", "Country", "Highway", "Construction", "Tunnel"],
+            "Lighting": ["Day", "Dawn", "Dusk", "Lit Night", "Dark Night"],
+            "Traffic": ["Flow", "Jam"],
+            "Speed": ["3-18mph", "19-37mph", "38-55mph", "56-80mph", "81-155mph"]
+        };
+
+        // ========== STATE VARIABLES ==========
+        let times = {};
+        let startTimes = {};
+        let active = {};
+        let paused = {};
+        let alertShown = false;
+        let sessionStart = null;
+        let sessionEndTime = null;
+        let displayInterval = null;
+
+        // ========== LOAD STATE ==========
+        function loadState() {
+            try {
+                const data = localStorage.getItem('riderzzz_state');
+                if (data) {
+                    const state = JSON.parse(data);
+                    times = state.times || {};
+                    startTimes = state.startTimes || {};
+                    active = state.active || {};
+                    paused = state.paused || {};
+                    alertShown = state.alertShown || false;
+                    sessionStart = state.sessionStart ? new Date(state.sessionStart) : null;
+                    sessionEndTime = state.sessionEndTime ? new Date(state.sessionEndTime) : null;
+                }
+                
+                const formData = localStorage.getItem('riderzzz_form');
+                if (formData) {
+                    const form = JSON.parse(formData);
+                    document.getElementById('driver').value = form.driver || '';
+                    document.getElementById('annotator').value = form.annotator || '';
+                    document.getElementById('date').value = form.date || '';
+                    document.getElementById('vehicle').value = form.vehicle || '';
+                    document.getElementById('rsuNo').value = form.rsuNo || '';
+                    document.getElementById('rsuStartDate').value = form.rsuStartDate || '';
+                    document.getElementById('driveId').value = form.driveId || '';
+                    document.getElementById('routeNo').value = form.routeNo || '';
+                    document.getElementById('rsuStorage').value = form.rsuStorage || '';
+                    document.getElementById('comments').value = form.comments || '';
+                }
+            } catch (e) {
+                console.log('Load error:', e);
+            }
+        }
+
+        // ========== SAVE STATE ==========
+        function saveState() {
+            try {
+                const state = {
+                    times: times,
+                    startTimes: startTimes,
+                    active: active,
+                    paused: paused,
+                    alertShown: alertShown,
+                    sessionStart: sessionStart ? sessionStart.toISOString() : null,
+                    sessionEndTime: sessionEndTime ? sessionEndTime.toISOString() : null
+                };
+                localStorage.setItem('riderzzz_state', JSON.stringify(state));
+                
+                const form = {
+                    driver: document.getElementById('driver').value,
+                    annotator: document.getElementById('annotator').value,
+                    date: document.getElementById('date').value,
+                    vehicle: document.getElementById('vehicle').value,
+                    rsuNo: document.getElementById('rsuNo').value,
+                    rsuStartDate: document.getElementById('rsuStartDate').value,
+                    driveId: document.getElementById('driveId').value,
+                    routeNo: document.getElementById('routeNo').value,
+                    rsuStorage: document.getElementById('rsuStorage').value,
+                    comments: document.getElementById('comments').value
+                };
+                localStorage.setItem('riderzzz_form', JSON.stringify(form));
+            } catch (e) {
+                console.log('Save error:', e);
+            }
+        }
+
+        // ========== CLEAR STATE ==========
+        function clearAllState() {
+            localStorage.removeItem('riderzzz_state');
+            localStorage.removeItem('riderzzz_form');
+            times = {};
+            startTimes = {};
+            active = {};
+            paused = {};
+            alertShown = false;
+            sessionStart = null;
+            sessionEndTime = null;
+        }
+
+        // ========== HELPER FUNCTIONS ==========
+        function addTouchClick(element, handler) {
+            let touchMoved = false;
+            element.addEventListener('touchstart', function(e) {
+                touchMoved = false;
+            }, { passive: true });
+            element.addEventListener('touchmove', function(e) {
+                touchMoved = true;
+            }, { passive: true });
+            element.addEventListener('touchend', function(e) {
+                if (!touchMoved) {
+                    e.preventDefault();
+                    handler(e);
+                }
+            });
+            element.addEventListener('click', function(e) {
+                if (!('ontouchstart' in window)) {
+                    handler(e);
+                }
+            });
+        }
+
+        function formatDuration(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+
+        function formatTimestamp(date) {
+            if (!date) return '';
+            const hrs = date.getHours();
+            const mins = date.getMinutes();
+            const secs = date.getSeconds();
+            return String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+
+        function formatDateForFilename(date) {
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            const hrs = String(date.getHours()).padStart(2, '0');
+            const mins = String(date.getMinutes()).padStart(2, '0');
+            const secs = String(date.getSeconds()).padStart(2, '0');
+            return `${day}-${month}-${year}_${hrs}-${mins}-${secs}`;
+        }
+
+        // ========== GET CURRENT TIME (INCLUDING BACKGROUND) ==========
+        function getCurrentTime(cat, cond) {
+            const key = `${cat}:${cond}`;
+            let total = times[key] || 0;
+            
+            if (active[cat] === cond && startTimes[key]) {
+                const elapsed = Math.floor((Date.now() - startTimes[key]) / 1000);
+                total += elapsed;
+            }
+            
+            return total;
+        }
+
+        // ========== CALCULATE OVERALL SESSION TIME ==========
+        function calculateOverallSessionTime() {
+            let maxCategoryTime = 0;
+            Object.keys(categories).forEach(cat => {
+                let categoryTotal = 0;
+                categories[cat].forEach(cond => {
+                    categoryTotal += getCurrentTime(cat, cond);
+                });
+                if (categoryTotal > maxCategoryTime) {
+                    maxCategoryTime = categoryTotal;
+                }
+            });
+            return maxCategoryTime;
+        }
+
+        // ========== NOTIFICATION ==========
+        function showNotification() {
+            document.getElementById('notificationBanner').classList.add('show');
+        }
+
+        function hideNotification() {
+            document.getElementById('notificationBanner').classList.remove('show');
+        }
+
+        function checkFor30Minutes() {
+            const overallTime = calculateOverallSessionTime();
+            if (overallTime >= 1800 && !alertShown) {
+                alertShown = true;
+                showNotification();
+                saveState();
+            }
+            if (alertShown) {
+                showNotification();
+            }
+        }
+
+        // ========== RENDER UI ==========
+        function renderUI() {
+            const container = document.getElementById('mainContainer');
+            container.innerHTML = '';
+            
+            Object.entries(categories).forEach(([cat, conds]) => {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                const title = document.createElement('span');
+                title.className = 'category-title';
+                title.textContent = cat;
+                header.appendChild(title);
+                section.appendChild(header);
+                
+                conds.forEach(cond => {
+                    const currentTime = getCurrentTime(cat, cond);
+                    const row = document.createElement('div');
+                    row.className = 'condition-row';
+                    
+                    const btn = document.createElement('button');
+                    btn.className = 'condition-btn' + (active[cat] === cond ? ' active' : '');
+                    btn.textContent = cond;
+                    addTouchClick(btn, () => toggleCondition(cat, cond));
+                    
+                    const timerSpan = document.createElement('span');
+                    timerSpan.className = 'timer';
+                    timerSpan.textContent = formatDuration(currentTime);
+                    
+                    row.appendChild(btn);
+                    row.appendChild(timerSpan);
+                    section.appendChild(row);
+                });
+                
+                container.appendChild(section);
+            });
+            
+            checkFor30Minutes();
+        }
+
+        // ========== TOGGLE CONDITION ==========
+        function toggleCondition(cat, cond) {
+            const key = `${cat}:${cond}`;
+            
+            if (active[cat] === cond) {
+                if (startTimes[key]) {
+                    const elapsed = Math.floor((Date.now() - startTimes[key]) / 1000);
+                    times[key] = (times[key] || 0) + elapsed;
+                    delete startTimes[key];
+                }
+                active[cat] = null;
+                delete paused[cat];
+            } else {
+                if (active[cat]) {
+                    const prevKey = `${cat}:${active[cat]}`;
+                    if (startTimes[prevKey]) {
+                        const elapsed = Math.floor((Date.now() - startTimes[prevKey]) / 1000);
+                        times[prevKey] = (times[prevKey] || 0) + elapsed;
+                        delete startTimes[prevKey];
+                    }
+                }
+                
+                active[cat] = cond;
+                startTimes[key] = Date.now();
+                delete paused[cat];
+
+                if (!sessionStart) {
+                    sessionStart = new Date();
+                }
+            }
+            
+            saveState();
+            renderUI();
+        }
+
+        // ========== PAUSE ALL ==========
+        function pauseAll() {
+            Object.keys(categories).forEach(cat => {
+                if (active[cat]) {
+                    const key = `${cat}:${active[cat]}`;
+                    if (startTimes[key]) {
+                        const elapsed = Math.floor((Date.now() - startTimes[key]) / 1000);
+                        times[key] = (times[key] || 0) + elapsed;
+                        delete startTimes[key];
+                    }
+                    paused[cat] = active[cat];
+                    active[cat] = null;
+                }
+            });
+            saveState();
+            renderUI();
+        }
+
+        // ========== RESUME ALL ==========
+        function resumeAll() {
+            Object.keys(categories).forEach(cat => {
+                if (paused[cat]) {
+                    const cond = paused[cat];
+                    const key = `${cat}:${cond}`;
+                    active[cat] = cond;
+                    startTimes[key] = Date.now();
+
+                    if (!sessionStart) {
+                        sessionStart = new Date();
+                    }
+
+                    delete paused[cat];
+                }
+            });
+            saveState();
+            renderUI();
+        }
+
+        // ========== RESET ALL ==========
+        function resetAll() {
+            if (confirm('Are you sure you want to reset ALL timers to 0?')) {
+                clearAllState();
+                hideNotification();
+                
+                document.getElementById('driver').value = '';
+                document.getElementById('annotator').value = '';
+                document.getElementById('date').value = '';
+                document.getElementById('vehicle').value = '';
+                document.getElementById('rsuNo').value = '';
+                document.getElementById('rsuStartDate').value = '';
+                document.getElementById('driveId').value = '';
+                document.getElementById('routeNo').value = '';
+                document.getElementById('rsuStorage').value = '';
+                document.getElementById('comments').value = '';
+                
+                renderUI();
+            }
+        }
+
+        // ========== STOP ALL ==========
+        function stopAll() {
+            Object.keys(categories).forEach(cat => {
+                if (active[cat]) {
+                    const key = `${cat}:${active[cat]}`;
+                    if (startTimes[key]) {
+                        const elapsed = Math.floor((Date.now() - startTimes[key]) / 1000);
+                        times[key] = (times[key] || 0) + elapsed;
+                        delete startTimes[key];
+                    }
+                    active[cat] = null;
+                }
+            });
+            paused = {};
+            
+            // Capture session end time when Stop All is clicked
+            sessionEndTime = new Date();
+            
+            saveState();
+            renderUI();
+        }
+
+        // ========== EXPORT CSV ==========
+        function csvEscape(value) {
+            const s = String(value ?? '');
+            return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }
+        function makeSessionCSV() {
+            const overallSessionSeconds = calculateOverallSessionTime();
+            const endTime = sessionEndTime || new Date();
+            const infoRows = [
+                ['DataLogger Report', ''],
+                ['Driver', document.getElementById('driver').value],
+                ['Annotator', document.getElementById('annotator').value],
+                ['Date', document.getElementById('date').value],
+                ['Vehicle', document.getElementById('vehicle').value],
+                ['RSU Startdate', document.getElementById('rsuStartDate').value],
+                ['RSU No', document.getElementById('rsuNo').value],
+                ['RSU Storage', document.getElementById('rsuStorage').value],
+                ['Drive id', document.getElementById('driveId').value],
+                ['Route No', document.getElementById('routeNo').value],
+                ['Session Starttime', formatTimestamp(sessionStart)],
+                ['Session Endtime', formatTimestamp(endTime)],
+                ['Overall Sessiontime', formatDuration(overallSessionSeconds)],
+                ['Comments', document.getElementById('comments').value], [], []
+            ];
+            const cats = ['Weather', 'Road Type', 'Lighting', 'Traffic', 'Speed'];
+            const maxRows = Math.max(...cats.map(cat => categories[cat].length));
+            const headerRow = [];
+            cats.forEach(cat => headerRow.push(cat, ''));
+            const dataRows = [];
+            for (let i = 0; i < maxRows; i++) {
+                const row = [];
+                cats.forEach(cat => {
+                    const condition = categories[cat][i] || '';
+                    row.push(condition, condition ? formatDuration(getCurrentTime(cat, condition)) : '');
+                });
+                dataRows.push(row);
+            }
+            return infoRows.concat([headerRow], dataRows)
+                .map(row => row.map(csvEscape).join(',')).join('\r\n');
+        }
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+        function openLocalDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('RiderzzzLoggerLocalDB', 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function dbGet(key) {
+            const db = await openLocalDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readonly');
+                const req = tx.objectStore('files').get(key);
+                req.onsuccess = () => { db.close(); resolve(req.result || null); };
+                req.onerror = () => { db.close(); reject(req.error); };
+            });
+        }
+        async function dbPut(key, value) {
+            const db = await openLocalDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('files', 'readwrite');
+                tx.objectStore('files').put(value, key);
+                tx.oncomplete = () => { db.close(); resolve(); };
+                tx.onerror = () => { db.close(); reject(tx.error); };
+            });
+        }
+        function parseCSV(text) {
+            const rows = []; let row = [], field = '', quoted = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (quoted) {
+                    if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+                    else if (ch === '"') quoted = false;
+                    else field += ch;
+                } else if (ch === '"') quoted = true;
+                else if (ch === ',') { row.push(field); field = ''; }
+                else if (ch === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
+                else field += ch;
+            }
+            if (field.length || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row); }
+            return rows;
+        }
+        function durationDays(value) {
+            const m = String(value || '').trim().match(/^(\d+):([0-5]?\d):([0-5]?\d)$/);
+            return m ? (Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3])) / 86400 : null;
+        }
+        function parseDate(value) {
+            if (!value) return null;
+            const m = String(value).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            const d = m ? new Date(Number(m[1]), Number(m[2])-1, Number(m[3])) : new Date(value);
+            return Number.isNaN(d.getTime()) ? null : d;
+        }
+        function filenameTimestamp(d) {
+            const pad = n => String(n).padStart(2, '0');
+            let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(h)}-${pad(d.getMinutes())}-${pad(d.getSeconds())}_${ap}`;
+        }
+        function parseReport(csvText) {
+            const rows = parseCSV(csvText), meta = {};
+            rows.forEach(r => { if (r.length >= 2) meta[String(r[0] || '').trim().toLowerCase().replace(/:$/, '')] = r[1] || ''; });
+            const aliases = { 'driver':'Driver', 'annotator':'Annotator', 'date':'Date', 'vehicle':'Vehicle', 'rsu startdate':'RSU Start Date', 'rsu no':'RSU Number', 'rsu storage':'RSU Storage %', 'drive id':'Drive ID', 'route no':'Route', 'session starttime':'Drive Cycle Start Time', 'session endtime':'Drive Cycle End Time', 'overall sessiontime':'Drive cycle minutes', 'comments':'Comments' };
+            const out = {};
+            Object.entries(aliases).forEach(([k,v]) => { if (meta[k] !== undefined && meta[k] !== '') out[v] = meta[k]; });
+            if (out['Date']) out['Date'] = parseDate(out['Date']);
+            if (out['RSU Start Date']) out['RSU Start Date'] = parseDate(out['RSU Start Date']);
+            if (out['Drive cycle minutes']) out['Drive cycle minutes'] = durationDays(out['Drive cycle minutes']);
+            const groupAliases = { 'weather':'Weather', 'roadtype':'Road Type', 'road':'Road Type', 'lighting':'Lighting', 'traffic':'Traffic', 'speed':'Speed' };
+            const targets = {
+                'sunny':'Sunny','lowsun':'Low Sun','cloudy':'Cloudy','rain':'Rain','fog':'Fog','snow':'Snow',
+                'city':'City (intense traffic)','country':'Country','highway':'Highway','construction':'Construction Site','constructionsite':'Construction Site','tunnel':'Tunnel',
+                'day':'Day','dawn':'Dawn','dusk':'Dusk','litnight':'Lit Night','darknight':'Dark Night','flow':'Flow','jam':'Jam',
+                '318mph':'03_18 mph','318':'03_18 mph','1937mph':'18_37 mph','1937':'18_37 mph','3855mph':'37_55 mph','3855':'37_55 mph','5680mph':'55_80 mph','5680':'55_80 mph','81155mph':'81_155 mph','81155':'81_155 mph'
+            };
+            const head = rows.findIndex(r => r.some(c => groupAliases[String(c || '').toLowerCase().replace(/[^a-z]/g,'')]));
+            if (head >= 0) {
+                const positions = {};
+                rows[head].forEach((c,i) => { const g=groupAliases[String(c||'').toLowerCase().replace(/[^a-z]/g,'')]; if(g) positions[g]=i; });
+                for (let r=head+1;r<rows.length;r++) Object.entries(positions).forEach(([g,p]) => {
+                    const condition = rows[r][p] || rows[r][p+1] || '';
+                    const dur = rows[r][p+1] || rows[r][p+2] || '';
+                    const key = String(condition).toLowerCase().replace(/[^a-z0-9]/g,'');
+                    const col = targets[key]; const val = durationDays(dur);
+                    if (col && val !== null) out[col] = (out[col] || 0) + val;
+                });
+            }
+            return out;
+        }
+        async function getMasterWorkbook() {
+            let blob = await dbGet('masterWorkbook');
+            if (!blob) {
+                const response = await fetch('/Daily_tracker.xlsx', { cache: 'no-store' });
+                if (!response.ok) throw new Error('Could not load Daily_tracker.xlsx from the Riderzzz Logger server.');
+                blob = await response.blob();
+                await dbPut('masterWorkbook', blob);
+            }
+            const wb = new ExcelJS.Workbook();
+            await wb.xlsx.load(await blob.arrayBuffer());
+            return wb;
+        }
+        async function updateMasterWorkbook(csvText) {
+            const report = parseReport(csvText);
+            const wb = await getMasterWorkbook();
+            const ws = wb.getWorksheet('DailyTracker');
+            if (!ws) throw new Error('DailyTracker worksheet was not found in the master workbook.');
+            const headerMap = {};
+            ws.getRow(1).eachCell((cell, col) => { if (cell.value != null) headerMap[String(cell.value).trim()] = col; });
+            const totalRow = (() => { for(let r=2;r<=ws.rowCount;r++) if(String(ws.getCell(r,1).value||'').trim().toUpperCase()==='TOTAL') return r; return null; })();
+            const insertAt = totalRow || (ws.rowCount + 1);
+            if (totalRow) ws.spliceRows(totalRow, 0, []);
+            const row = ws.getRow(insertAt);
+            Object.entries(report).forEach(([name,value]) => { const col=headerMap[name]; if(col) row.getCell(col).value=value; });
+            Object.keys(report).forEach(name => { const col=headerMap[name]; if(col && (name==='Drive cycle minutes' || ['Sunny','Low Sun','Cloudy','Rain','Fog','Snow','City (intense traffic)','Country','Highway','Construction Site','Tunnel','Day','Dawn','Dusk','Lit Night','Dark Night','Flow','Jam','03_18 mph','18_37 mph','37_55 mph','55_80 mph','81_155 mph'].includes(name))) row.getCell(col).numFmt='[h]:mm:ss'; });
+            ['Date','RSU Start Date'].forEach(name=>{ if(headerMap[name] && report[name]) row.getCell(headerMap[name]).numFmt='m/d/yyyy'; });
+            row.commit?.();
+            // Keep the TOTAL row formulas at the bottom and expand their ranges.
+            const newTotal = totalRow ? totalRow + 1 : null;
+            if (newTotal) {
+                for(let c=17;c<=40;c++) { const cell=ws.getCell(newTotal,c); const letter=ws.getColumn(c).letter; cell.value={formula:`SUM(${letter}2:${letter}${newTotal-1})`}; cell.numFmt='[h]:mm:ss'; }
+            }
+            const buffer = await wb.xlsx.writeBuffer();
+            const blob = new Blob([buffer], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+            // Persist locally when quota allows; still return the workbook so it can be downloaded.
+            try { await dbPut('masterWorkbook', blob); window.__masterPersisted = true; }
+            catch (storageError) { window.__masterPersisted = false; console.warn('Master workbook could not be saved in browser storage:', storageError); }
+            return blob;
+        }
+        async function exportCSV() {
+            const button = document.querySelector('.export-btn');
+            if (button) button.disabled = true;
+            try {
+                const csvText = makeSessionCSV();
+                const now = new Date();
+                const stamp = filenameTimestamp(now);
+                const csvBlob = new Blob([csvText], {type:'text/csv;charset=utf-8'});
+                // Trigger the CSV download first so a browser-storage failure never prevents it.
+                downloadBlob(csvBlob, `RideReport_${stamp}.csv`);
+                let csvSaved = true;
+                try { await dbPut(`csv_${now.getTime()}`, csvBlob); }
+                catch (storageError) { csvSaved = false; console.warn('CSV local backup failed:', storageError); }
+                const workbookBlob = await updateMasterWorkbook(csvText);
+                // Small gap helps browsers handle the two downloads as separate user-initiated files.
+                await new Promise(resolve => setTimeout(resolve, 350));
+                downloadBlob(workbookBlob, `RideTracker_Master_${stamp}.xlsx`);
+                const messages = ['CSV downloaded.', 'Master workbook updated and downloaded.'];
+                messages.push(csvSaved ? 'CSV backup saved in this browser.' : 'Browser storage was full/unavailable, so the CSV backup could not be retained locally.');
+                messages.push(window.__masterPersisted ? 'Updated master saved in this browser.' : 'Master workbook downloaded, but browser storage could not retain the latest copy.');
+                alert(messages.join('\n'));
+            } catch (err) {
+                console.error(err);
+                alert('The CSV download was triggered, but the master workbook could not be updated: ' + (err.message || err));
+            } finally { if (button) button.disabled = false; }
+        }
+
+        // ========== DISPLAY LOOP ==========
+        function startDisplayLoop() {
+            if (displayInterval) clearInterval(displayInterval);
+            displayInterval = setInterval(() => {
+                renderUI();
+                saveState();
+            }, 1000);
+        }
+
+        // ========== EVENT HANDLERS ==========
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible') {
+                renderUI();
+                saveState();
+            } else {
+                saveState();
+            }
+        });
+
+        window.addEventListener('focus', function() {
+            renderUI();
+            saveState();
+        });
+
+        window.addEventListener('blur', function() {
+            saveState();
+        });
+
+        window.addEventListener('beforeunload', function() {
+            saveState();
+        });
+
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                loadState();
+                renderUI();
+            }
+        });
+
+        window.addEventListener('online', function() {
+            renderUI();
+        });
+
+        window.addEventListener('offline', function() {
+            saveState();
+        });
+
+        // ========== INITIALIZE ==========
+        loadState();
+        renderUI();
+        startDisplayLoop();
+    </script>
+</body>
+</html>
